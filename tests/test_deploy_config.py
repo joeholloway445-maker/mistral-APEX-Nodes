@@ -59,3 +59,19 @@ def test_entrypoint_logs_on_hf_token_presence() -> None:
     content = _read(entrypoint)
     assert "HF_TOKEN" in content, "entrypoint.sh must handle HF_TOKEN login"
     assert "huggingface_hub" in content, "entrypoint.sh should use huggingface_hub to login"
+
+
+def test_docker_compose_passes_api_key() -> None:
+    content = _read(COMPOSE_PATH)
+    assert "VLLM_API_KEY" in content, "VLLM_API_KEY must be passed to the container for endpoint auth"
+    assert "--api-key" in content, "vLLM --api-key flag must be wired in the command"
+
+
+def test_docker_compose_has_no_new_privileges() -> None:
+    content = _read(COMPOSE_PATH)
+    assert "no-new-privileges" in content, "security_opt no-new-privileges:true must be set"
+
+
+def test_env_example_documents_api_key() -> None:
+    content = _read(ENV_EXAMPLE_PATH)
+    assert "VLLM_API_KEY" in content, ".env.example must document VLLM_API_KEY"
